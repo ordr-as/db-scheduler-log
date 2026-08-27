@@ -13,19 +13,10 @@
 
     <properties>
         <license.dir>${project.parent.basedir}/.license</license.dir>
-        <!-- Only versions not managed by the Boot BOM (imported in the parent
-             pom) need to appear here. Boot manages hsqldb, postgresql,
-             HikariCP, JUnit, testcontainers, logback, slf4j-api, and micrometer. -->
-        <micro-jdbc.version>0.3</micro-jdbc.version>
         <test.excludedTags>compatibility</test.excludedTags>
     </properties>
 
     <dependencies>
-        <dependency>
-            <groupId>com.github.kagkarlsson</groupId>
-            <artifactId>micro-jdbc</artifactId>
-            <version>${micro-jdbc.version}</version>
-        </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
@@ -39,7 +30,6 @@
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-core</artifactId>
-            <optional>true</optional>
         </dependency>
 
         <!-- Test -->

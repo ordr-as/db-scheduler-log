@@ -20,6 +20,7 @@ import com.github.kagkarlsson.scheduler.boot.config.DbSchedulerCustomizer;
 import com.favrit.dbschedulerlog.LogRepository;
 import com.favrit.dbschedulerlog.boot.config.DbSchedulerLogProperties;
 import com.favrit.dbschedulerlog.jdbc.JdbcLogRepository;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -57,8 +58,8 @@ public class DbSchedulerLogAutoConfiguration {
     // what happens with a Void task type anyway.
     @ConditionalOnMissingBean(LogRepository.class)
     @Bean
-    LogRepository logRepository(DbSchedulerCustomizer customizer) {
+    LogRepository logRepository(DbSchedulerCustomizer customizer, MeterRegistry meterRegistry) {
         log.info("db-scheduler-log active: writing execution logs to table '{}'", config.getTableName());
-        return new JdbcLogRepository(existingDataSource, customizer.serializer().orElse(null), config.getTableName());
+        return new JdbcLogRepository(existingDataSource, customizer.serializer().orElse(null), config.getTableName(), meterRegistry);
     }
 }

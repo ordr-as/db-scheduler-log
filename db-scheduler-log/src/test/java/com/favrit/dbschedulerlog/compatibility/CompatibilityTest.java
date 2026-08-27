@@ -7,6 +7,7 @@ import com.github.kagkarlsson.scheduler.task.TaskInstance;
 import com.favrit.dbschedulerlog.DbUtils;
 import com.favrit.dbschedulerlog.ExecutionLog;
 import com.favrit.dbschedulerlog.jdbc.JdbcLogRepository;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -34,7 +35,7 @@ public abstract class CompatibilityTest {
     @Test
     public void test_jdbc_repository_compatibility_set_data() {
         DataSource dataSource = getDataSource();
-        final JdbcLogRepository jdbcLogRepository = new JdbcLogRepository(dataSource, new JavaSerializer(), JdbcLogRepository.DEFAULT_TABLE_NAME);
+        final JdbcLogRepository jdbcLogRepository = new JdbcLogRepository(dataSource, new JavaSerializer(), JdbcLogRepository.DEFAULT_TABLE_NAME, new SimpleMeterRegistry());
 
         Instant now = Instant.now().truncatedTo(MILLIS);
         final Execution execution = new Execution(now, new TaskInstance("taskName", "213456", new SampleData("sample", 1234L)), true, "pickedBy", now, now, 0, now, 1);

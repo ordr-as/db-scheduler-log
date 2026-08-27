@@ -19,6 +19,7 @@ package com.favrit.dbschedulerlog.stats;
 import com.github.kagkarlsson.scheduler.stats.MicrometerStatsRegistry;
 import com.github.kagkarlsson.scheduler.task.ExecutionComplete;
 import com.github.kagkarlsson.scheduler.task.Task;
+import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import com.favrit.dbschedulerlog.ExecutionLog;
 import com.favrit.dbschedulerlog.LogRepository;
@@ -45,10 +46,14 @@ public class LogStatsMicrometerRegistry extends MicrometerStatsRegistry implemen
     // Virtual-thread-per-task executor: unbounded but cheap, matches the I/O-
     // bound nature of the JDBC insert. Bounded shutdown lives in close().
     private final ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
+    private final Counter shutdownDropped;
 
     public LogStatsMicrometerRegistry(MeterRegistry meterRegistry, List<? extends Task<?>> expectedTasks, LogRepository logRepository) {
         super(meterRegistry, expectedTasks);
         this.logRepository = logRepository;
+        this.shutdownDropped = Counter.builder("db.scheduler.log.shutdown.dropped")
+            .description("Log rows discarded when the executor forced shutdown due to drain timeout")
+            .register(meterRegistry);
     }
 
     @Override
@@ -66,7 +71,7 @@ public class LogStatsMicrometerRegistry extends MicrometerStatsRegistry implemen
      *
      * <p>Unlike {@link ExecutorService#close()} on a virtual-thread executor,
      * which waits {@code Long.MAX_VALUE} ns for the drain, this bounds the
-     * wait at {@value #SHUTDOWN_TIMEOUT} and force-shuts down on timeout.
+     * wait at {@link #SHUTDOWN_TIMEOUT} and force-shuts down on timeout.
      * That trades a small tail of dropped log rows for a JVM that can actually
      * exit when the database is unresponsive.
      */
@@ -76,6 +81,7 @@ public class LogStatsMicrometerRegistry extends MicrometerStatsRegistry implemen
         try {
             if (!executorService.awaitTermination(SHUTDOWN_TIMEOUT.toSeconds(), TimeUnit.SECONDS)) {
                 int dropped = executorService.shutdownNow().size();
+                shutdownDropped.increment(dropped);
                 LOG.warn("Log-write executor did not drain within {}; forcing shutdown ({} queued task(s) dropped)",
                     SHUTDOWN_TIMEOUT, dropped);
             }
