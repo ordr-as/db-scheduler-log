@@ -22,17 +22,28 @@ import com.github.kagkarlsson.scheduler.task.Task;
 import io.micrometer.core.instrument.MeterRegistry;
 import com.favrit.dbschedulerlog.ExecutionLog;
 import com.favrit.dbschedulerlog.LogRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class LogStatsMicrometerRegistry extends MicrometerStatsRegistry implements AutoCloseable {
 
+    private static final Logger LOG = LoggerFactory.getLogger(LogStatsMicrometerRegistry.class);
+
+    // Bounded drain window on shutdown. Matches Spring Boot's default
+    // spring.lifecycle.timeout-per-shutdown-phase (30s). If in-flight writes
+    // don't drain in this time, we force-shutdown to let the JVM exit rather
+    // than hang indefinitely on a stuck DB.
+    private static final Duration SHUTDOWN_TIMEOUT = Duration.ofSeconds(30);
+
     private final LogRepository logRepository;
     // Virtual-thread-per-task executor: unbounded but cheap, matches the I/O-
-    // bound nature of the JDBC insert. Spring calls close() on shutdown, which
-    // waits for in-flight writes so we don't drop the tail of the log queue.
+    // bound nature of the JDBC insert. Bounded shutdown lives in close().
     private final ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
 
     public LogStatsMicrometerRegistry(MeterRegistry meterRegistry, List<? extends Task<?>> expectedTasks, LogRepository logRepository) {
@@ -46,8 +57,31 @@ public class LogStatsMicrometerRegistry extends MicrometerStatsRegistry implemen
         executorService.submit(() -> logRepository.createIfNotExists(ExecutionLog.from(completeEvent)));
     }
 
+    /**
+     * Graceful shutdown for Spring Boot 4's bean-destroy phase. Spring calls
+     * {@code close()} automatically on any {@link AutoCloseable} bean during
+     * context shutdown, ordered after all {@code SmartLifecycle.stop()} calls —
+     * so by the time we get here db-scheduler has already stopped submitting
+     * new completions, and we only need to drain what's in flight.
+     *
+     * <p>Unlike {@link ExecutorService#close()} on a virtual-thread executor,
+     * which waits {@code Long.MAX_VALUE} ns for the drain, this bounds the
+     * wait at {@value #SHUTDOWN_TIMEOUT} and force-shuts down on timeout.
+     * That trades a small tail of dropped log rows for a JVM that can actually
+     * exit when the database is unresponsive.
+     */
     @Override
     public void close() {
-        executorService.close();
+        executorService.shutdown();
+        try {
+            if (!executorService.awaitTermination(SHUTDOWN_TIMEOUT.toSeconds(), TimeUnit.SECONDS)) {
+                int dropped = executorService.shutdownNow().size();
+                LOG.warn("Log-write executor did not drain within {}; forcing shutdown ({} queued task(s) dropped)",
+                    SHUTDOWN_TIMEOUT, dropped);
+            }
+        } catch (InterruptedException e) {
+            executorService.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 }
