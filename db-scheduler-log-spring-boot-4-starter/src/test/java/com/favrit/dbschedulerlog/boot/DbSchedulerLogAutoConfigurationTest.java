@@ -20,6 +20,7 @@ import org.springframework.boot.test.context.assertj.AssertableApplicationContex
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import javax.sql.DataSource;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -33,7 +34,11 @@ public class DbSchedulerLogAutoConfigurationTest {
             .withPropertyValues(
                 "spring.application.name=db-scheduler-boot-starter-test",
                 "spring.profiles.active=integration-test"
-            ).withConfiguration(AutoConfigurations.of(
+            )
+            // Autoconfig no longer provides a default IdProvider — the consumer
+            // wires one. Supply a monotonic counter for this test.
+            .withBean(IdProvider.class, () -> new AtomicLong()::incrementAndGet)
+            .withConfiguration(AutoConfigurations.of(
                 DataSourceAutoConfiguration.class,
                 DataSourceInitializationAutoConfiguration.class,
                 MetricsAutoConfiguration.class,

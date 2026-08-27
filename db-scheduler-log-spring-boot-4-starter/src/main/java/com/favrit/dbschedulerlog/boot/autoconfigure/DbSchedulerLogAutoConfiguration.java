@@ -26,7 +26,6 @@ import com.favrit.dbschedulerlog.LogRepository;
 import com.favrit.dbschedulerlog.boot.config.DbSchedulerLogProperties;
 import com.favrit.dbschedulerlog.jdbc.IdProvider;
 import com.favrit.dbschedulerlog.jdbc.JdbcLogRepository;
-import com.favrit.dbschedulerlog.jdbc.Snowflake;
 import com.favrit.dbschedulerlog.stats.LogStatsPlainRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,18 +69,14 @@ public class DbSchedulerLogAutoConfiguration {
         this.existingDataSource = Objects.requireNonNull(dataSource, "An existing javax.sql.DataSource is required");
     }
 
+    // No default IdProvider is auto-configured — the consumer must provide one
+    // as a Spring @Bean. If none is present, context startup fails fast with a
+    // clear "no qualifying bean of type IdProvider" message.
     @ConditionalOnMissingBean(LogRepository.class)
     @Bean
     LogRepository logRepository(DbSchedulerCustomizer customizer, IdProvider idProvider) {
         log.debug("Missing LogRepository bean in context, creating a JdbcLogRepository");
         return new JdbcLogRepository(existingDataSource, customizer.serializer().orElse(SPRING_JAVA_SERIALIZER), config.getTableName(), idProvider);
-    }
-
-    @ConditionalOnMissingBean(IdProvider.class)
-    @Bean
-    IdProvider idProvider() {
-        log.debug("Missing IdProvider bean in context, creating a Snowflake");
-        return new Snowflake();
     }
 
 

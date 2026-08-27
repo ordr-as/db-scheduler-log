@@ -17,19 +17,23 @@
 </dependency>
 ```
 
-2. Create the `scheduled_execution_logs` table in your database-schema. See table definition
-   for [postgresql](db-scheduler-log/src/test/resources/postgresql_tables.sql), [oracle](db-scheduler-log/src/test/resources/oracle_tables.sql), [mssql](db-scheduler-log/src/test/resources/mssql_tables.sql)
-   or [mysql](db-scheduler-log/src/test/resources/mysql_tables.sql).
+2. Create the `scheduled_execution_logs` table in your database-schema. See
+   the [PostgreSQL table definition](db-scheduler-log/src/test/resources/postgresql_tables.sql).
+   This fork supports PostgreSQL only.
 
 > :mega: It's highly recommended to create the log-table with daily partitions based on time_started with a proper
 > retention when you have a huge amount of running tasks... otherwise you could run out of disk-space quite soon.
 
-3. Customize the scheduler to use extended StatsRegistry.
+3. Provide an `IdProvider` implementation (there is no bundled default — pick
+   whichever ID scheme fits your setup) and wire the scheduler to the extended
+   `StatsRegistry`:
 
 ```java
-final JdbcLogRepository jdbcLogRepository=new JdbcLogRepository(dataSource,new JavaSerializer(),JdbcLogRepository.DEFAULT_TABLE_NAME,new Snowflake());
+IdProvider idProvider = new AtomicLong()::incrementAndGet; // example only
+final JdbcLogRepository jdbcLogRepository = new JdbcLogRepository(
+    dataSource, new JavaSerializer(), JdbcLogRepository.DEFAULT_TABLE_NAME, idProvider);
 
-final Scheduler scheduler=Scheduler
+final Scheduler scheduler = Scheduler
         .create(dataSource)
         .startTasks(hourlyTask)
         .threads(5)

@@ -7,14 +7,15 @@ import com.github.kagkarlsson.scheduler.task.Execution;
 import com.github.kagkarlsson.scheduler.task.ExecutionComplete;
 import com.github.kagkarlsson.scheduler.task.TaskInstance;
 import com.favrit.dbschedulerlog.compatibility.CompatibilityTest;
+import com.favrit.dbschedulerlog.jdbc.IdProvider;
 import com.favrit.dbschedulerlog.jdbc.JdbcLogRepository;
-import com.favrit.dbschedulerlog.jdbc.Snowflake;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.time.Instant;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static com.github.kagkarlsson.jdbc.PreparedStatementSetter.NOOP;
 import static java.time.temporal.ChronoUnit.MILLIS;
@@ -30,7 +31,8 @@ public class CustomTableNameTest {
 
     @BeforeEach
     public void setUp() {
-        logRepository = new JdbcLogRepository(DB.getDataSource(), new JavaSerializer(), CUSTOM_TABLENAME, new Snowflake());
+        IdProvider idProvider = new AtomicLong()::incrementAndGet;
+        logRepository = new JdbcLogRepository(DB.getDataSource(), new JavaSerializer(), CUSTOM_TABLENAME, idProvider);
 
         DbUtils.runSqlResource("postgresql_custom_tablename.sql").accept(DB.getDataSource());
     }
