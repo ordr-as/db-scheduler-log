@@ -17,7 +17,6 @@
              pom) need to appear here. Boot manages hsqldb, postgresql,
              HikariCP, JUnit, testcontainers, logback, slf4j-api, and micrometer. -->
         <micro-jdbc.version>0.3</micro-jdbc.version>
-        <otj-pg-embedded.version>1.0.1</otj-pg-embedded.version>
         <test.excludedTags>compatibility</test.excludedTags>
     </properties>
 
@@ -82,12 +81,6 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.opentable.components</groupId>
-            <artifactId>otj-pg-embedded</artifactId>
-            <version>${otj-pg-embedded.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
