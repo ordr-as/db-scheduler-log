@@ -1,6 +1,6 @@
 # db-scheduler-log
 
-![build status](https://github.com/rocketbase-io/db-scheduler-log/workflows/build/badge.svg)
+[![Build](https://github.com/ordr-as/db-scheduler-log/actions/workflows/build.yml/badge.svg)](https://github.com/ordr-as/db-scheduler-log/actions/workflows/build.yml)
 [![Maven Central](https://maven-badges.herokuapp.com/maven-central/com.favrit.dbschedulerlog/db-scheduler-log/badge.svg)](https://maven-badges.herokuapp.com/maven-central/com.favrit.dbschedulerlog/db-scheduler-log)
 [![License](http://img.shields.io/:license-apache-brightgreen.svg)](http://www.apache.org/licenses/LICENSE-2.0.html)
 
