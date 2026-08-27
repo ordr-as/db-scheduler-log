@@ -1,4 +1,5 @@
-Copyright (C) Marten Prieß
+Copyright (C) Marten Prieß (original work)
+Copyright (C) 2026 Favrit AS (modifications)
 <p>
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.

@@ -1,0 +1,2 @@
+com.favrit.dbschedulerlog.boot.autoconfigure.DbSchedulerLogAutoConfiguration
+com.favrit.dbschedulerlog.boot.autoconfigure.DbSchedulerLogMetricAutoConfiguration

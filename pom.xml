@@ -3,20 +3,19 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>io.rocketbase.extension</groupId>
+    <groupId>com.favrit</groupId>
     <artifactId>db-scheduler-log-parent</artifactId>
-    <version>master-SNAPSHOT</version>
+    <version>0.8.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>db-scheduler-log: Parent</name>
     <description>Extention for db-scheduler to have logging of exections.</description>
-    <url>https://github.com/rocketbase-io/db-scheduler-log</url>
+    <url>https://github.com/ordr-as/db-scheduler-log</url>
     <developers>
         <developer>
-            <name>Marten Prieß</name>
-            <id>melistik</id>
-            <email>marten@rocketbase.io</email>
-            <organization>rocketbase.io software productions GmbH</organization>
+            <name>Sondre Lillebø Gundersen</name>
+            <email>sondre@favrit.com</email>
+            <organization>Favrit AS</organization>
         </developer>
     </developers>
 
@@ -30,9 +29,11 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <jdk.version>1.8</jdk.version>
-        <maven.compiler.source>${jdk.version}</maven.compiler.source>
-        <maven.compiler.target>${jdk.version}</maven.compiler.target>
+        <!-- Compile to Java 21 (class file major 65). Higher than the Boot 4
+             floor of 17, but Java 21 is our practical minimum — it's the current
+             LTS and matches what any downstream consumer would realistically run. -->
+        <jdk.version>21</jdk.version>
+        <maven.compiler.release>${jdk.version}</maven.compiler.release>
         <compilerArgument/>
         <license.dir>${project.basedir}/.license</license.dir>
 
@@ -41,38 +42,25 @@
         <failOnMissingHeader>true</failOnMissingHeader>
         <dependency-plugin.failOnWarning>true</dependency-plugin.failOnWarning>
 
-        <!-- Dependency versions -->
-        <spring-boot.version>2.7.3</spring-boot.version>
-        <db-scheduler.version>12.4.0</db-scheduler.version>
+        <!-- Compile-time floor versions. spring-boot-dependencies is imported
+             as a BOM below, but only for OUR build's own version resolution —
+             it does not propagate to consumers of the published JAR, because
+             Maven's <dependencyManagement> inheritance follows the <parent>
+             chain and no consumer declares this pom as their parent. Boot deps
+             are additionally declared <optional>true</optional> in the starter
+             pom so they do not leak transitively either. -->
+        <spring-boot.version>4.0.2</spring-boot.version>
+        <db-scheduler.version>16.12.0</db-scheduler.version>
     </properties>
 
     <modules>
         <module>db-scheduler-log</module>
-        <module>db-scheduler-log-boot-starter</module>
+        <module>db-scheduler-log-spring-boot-4-starter</module>
     </modules>
 
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>com.google.code.gson</groupId>
-                <artifactId>gson</artifactId>
-                <version>2.9.1</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson</groupId>
-                <artifactId>jackson-bom</artifactId>
-                <version>2.13.2</version>
-                <scope>import</scope>
-                <type>pom</type>
-            </dependency>
-            <dependency>
-                <groupId>ch.qos.logback</groupId>
-                <artifactId>logback-classic</artifactId>
-                <version>1.2.10</version>
-                <scope>test</scope>
-            </dependency>
-            <dependency>
-                <!-- Import dependency management from Spring Boot -->
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
                 <version>${spring-boot.version}</version>
@@ -82,30 +70,17 @@
             <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
-                <version>5.9.0</version>
+                <version>5.11.4</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
             <dependency>
                 <groupId>org.testcontainers</groupId>
                 <artifactId>testcontainers-bom</artifactId>
-                <version>1.17.3</version>
+                <version>1.20.4</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- Override to make testcontainers work on M1 -->
-            <dependency>
-                <groupId>net.java.dev.jna</groupId>
-                <artifactId>jna</artifactId>
-                <version>5.11.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.commons</groupId>
-                <artifactId>commons-lang3</artifactId>
-                <version>3.12.0</version>
-                <scope>test</scope>
-            </dependency>
-
         </dependencies>
     </dependencyManagement>
 
@@ -327,9 +302,9 @@
     </profiles>
 
     <scm>
-        <connection>scm:git:git@github.com:rocketbase-io/db-scheduler-log.git</connection>
-        <developerConnection>scm:git:git@github.com:rocketbase-io/db-scheduler-log.git</developerConnection>
-        <url>https://github.com/rocketbase-io/db-scheduler-log/</url>
+        <connection>scm:git:git@github.com:ordr-as/db-scheduler-log.git</connection>
+        <developerConnection>scm:git:git@github.com:ordr-as/db-scheduler-log.git</developerConnection>
+        <url>https://github.com/ordr-as/db-scheduler-log/</url>
         <tag>HEAD</tag>
     </scm>
 

@@ -4,20 +4,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        java: [ '8', '11', '17' ]
+        java: [ '21', '25' ]
     name: Temurin ${{ matrix.java }}
     steps:
-    - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-    - name: Set up Java ${{ matrix.java }}
-      uses: actions/setup-java@v3
-      with:
-        java-version: ${{ matrix.java }}
-        distribution: 'temurin'
-        cache: 'maven'
+      - name: Set up Java ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ matrix.java }}
+          distribution: 'temurin'
+          cache: 'maven'
 
-    - name: Run all tests
-      run: mvn -B -Pcompatibility clean test --file pom.xml
-      env:
-        TZ: UTC
+      - name: Run all tests
+        run: mvn -B -Pcompatibility clean test
+        env:
+          TZ: UTC

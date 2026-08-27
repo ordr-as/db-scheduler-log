@@ -1,7 +1,7 @@
 # db-scheduler-log
 
 ![build status](https://github.com/rocketbase-io/db-scheduler-log/workflows/build/badge.svg)
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/io.rocketbase.extension/db-scheduler-log/badge.svg)](https://maven-badges.herokuapp.com/maven-central/io.rocketbase.extension/db-scheduler-log)
+[![Maven Central](https://maven-badges.herokuapp.com/maven-central/com.favrit.dbschedulerlog/db-scheduler-log/badge.svg)](https://maven-badges.herokuapp.com/maven-central/com.favrit.dbschedulerlog/db-scheduler-log)
 [![License](http://img.shields.io/:license-apache-brightgreen.svg)](http://www.apache.org/licenses/LICENSE-2.0.html)
 
 ## Getting started
@@ -11,7 +11,7 @@
 ```xml
 
 <dependency>
-    <groupId>io.rocketbase.extension</groupId>
+    <groupId>com.favrit.dbschedulerlog</groupId>
     <artifactId>db-scheduler-log</artifactId>
     <version>${version}</version>
 </dependency>
@@ -52,7 +52,7 @@ very simple.
 1. Add the following Maven dependency
     ```xml
     <dependency>
-        <groupId>io.rocketbase.extension</groupId>
+        <groupId>com.favrit.dbschedulerlog</groupId>
         <artifactId>db-scheduler-log-spring-boot-starter</artifactId>
         <version>${version}</version>
     </dependency>
