@@ -16,24 +16,19 @@
  */
 package com.favrit.dbschedulerlog.boot.autoconfigure;
 
-import com.github.kagkarlsson.scheduler.boot.autoconfigure.DbSchedulerAutoConfiguration;
-import com.github.kagkarlsson.scheduler.boot.autoconfigure.DbSchedulerMetricsAutoConfiguration;
 import com.github.kagkarlsson.scheduler.boot.config.DbSchedulerCustomizer;
 import com.github.kagkarlsson.scheduler.exceptions.SerializationException;
 import com.github.kagkarlsson.scheduler.serializer.Serializer;
-import com.github.kagkarlsson.scheduler.stats.StatsRegistry;
 import com.favrit.dbschedulerlog.LogRepository;
 import com.favrit.dbschedulerlog.boot.config.DbSchedulerLogProperties;
 import com.favrit.dbschedulerlog.jdbc.IdProvider;
 import com.favrit.dbschedulerlog.jdbc.JdbcLogRepository;
-import com.favrit.dbschedulerlog.stats.LogStatsPlainRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurationPackage;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
@@ -44,16 +39,7 @@ import javax.sql.DataSource;
 import java.io.*;
 import java.util.Objects;
 
-// Must run before both: DbSchedulerMetricsAutoConfiguration registers a
-// MicrometerStatsRegistry when actuator+micrometer are present, and
-// DbSchedulerAutoConfiguration otherwise registers a no-op StatsRegistry via
-// @ConditionalOnMissingBean(StatsRegistry.class). Either would win the race
-// against our LogStatsPlainRegistry / LogStatsMicrometerRegistry if we didn't
-// register first.
-@AutoConfiguration(
-    after = DataSourceAutoConfiguration.class,
-    before = {DbSchedulerMetricsAutoConfiguration.class, DbSchedulerAutoConfiguration.class}
-)
+@AutoConfiguration(after = DataSourceAutoConfiguration.class)
 @EnableConfigurationProperties(DbSchedulerLogProperties.class)
 @AutoConfigurationPackage
 @ConditionalOnBean(DataSource.class)
@@ -77,15 +63,6 @@ public class DbSchedulerLogAutoConfiguration {
     LogRepository logRepository(DbSchedulerCustomizer customizer, IdProvider idProvider) {
         log.debug("Missing LogRepository bean in context, creating a JdbcLogRepository");
         return new JdbcLogRepository(existingDataSource, customizer.serializer().orElse(SPRING_JAVA_SERIALIZER), config.getTableName(), idProvider);
-    }
-
-
-    @ConditionalOnMissingClass("io.micrometer.core.instrument.MeterRegistry")
-    @ConditionalOnMissingBean(StatsRegistry.class)
-    @Bean
-    StatsRegistry plainLogStatsRegistry(LogRepository logRepository) {
-        log.debug("No Spring Boot Actuator / Micrometer has been detected. Will use: {} for StatsRegistry", logRepository.getClass().getName());
-        return new LogStatsPlainRegistry(logRepository);
     }
 
     /**

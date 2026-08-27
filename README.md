@@ -37,9 +37,12 @@ final Scheduler scheduler = Scheduler
         .create(dataSource)
         .startTasks(hourlyTask)
         .threads(5)
-        .statsRegistry(new LogStatsPlainRegistry(jdbcLogRepository))
+        .statsRegistry(new LogStatsMicrometerRegistry(meterRegistry, List.of(hourlyTask), jdbcLogRepository))
         .build();
 ```
+
+The library only ships the Micrometer-backed `StatsRegistry` — a Micrometer
+`MeterRegistry` is required.
 
 ## Spring Boot usage
 
