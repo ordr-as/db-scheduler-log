@@ -53,13 +53,9 @@
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
         </dependency>
-        <!-- Provides Boot 4 MetricsAutoConfiguration / CompositeMeterRegistryAutoConfiguration
-             under org.springframework.boot.micrometer.metrics.autoconfigure
-             (relocated from spring-boot-actuator-autoconfigure in Boot 3). -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-micrometer-metrics</artifactId>
-            <optional>true</optional>
         </dependency>
         <!-- Provides Boot 4 DataSourceAutoConfiguration under
              org.springframework.boot.jdbc.autoconfigure (relocated from
