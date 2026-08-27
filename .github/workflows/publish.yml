@@ -54,12 +54,11 @@ jobs:
           fi
 
       - name: Deploy to GitHub Packages
-        # Tests and javadoc are skipped intentionally:
-        #   - tests: legacy JUnit 4 references and non-Postgres compatibility
-        #     tests need modernization first (tracked separately).
-        #   - javadoc: upstream sources have doclint warnings that fail the build.
-        # Source jars are attached always-on via the parent pom.
-        run: mvn -B -Dmaven.test.skip=true -Dmaven.javadoc.skip=true -DskipChecks deploy
+        # Tests are enabled; the `compatibility` group (Testcontainers-based) is
+        # excluded by default in surefire config. Javadoc is skipped because
+        # upstream sources have doclint warnings that fail the build. Source
+        # jars are attached always-on via the parent pom.
+        run: mvn -B -Dmaven.javadoc.skip=true -DskipChecks deploy
         env:
           MAVEN_USERNAME: ${{ github.actor }}
           MAVEN_PASSWORD: ${{ secrets.GITHUB_TOKEN }}

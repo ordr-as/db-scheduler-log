@@ -26,7 +26,9 @@ jobs:
           cache: maven
 
       # Package (not just compile) so we also verify the source-jar attachment
-      # and pom shape. Tests and javadoc skipped for the same reasons as in
-      # publish.yml — see notes there.
+      # and pom shape. Tests are enabled; the `compatibility` group is excluded
+      # by default in the core module's surefire config (those tests need Docker
+      # for Testcontainers). Javadoc is skipped because upstream sources have
+      # doclint warnings that would fail the build.
       - name: Package
-        run: mvn -B -Dmaven.test.skip=true -Dmaven.javadoc.skip=true -DskipChecks package
+        run: mvn -B -Dmaven.javadoc.skip=true -DskipChecks package

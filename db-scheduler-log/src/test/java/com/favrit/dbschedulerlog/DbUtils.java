@@ -3,11 +3,11 @@ package com.favrit.dbschedulerlog;
 import com.github.kagkarlsson.jdbc.JdbcRunner;
 import com.github.kagkarlsson.jdbc.Mappers;
 import com.github.kagkarlsson.jdbc.PreparedStatementSetter;
-import com.google.common.io.CharStreams;
 
 import javax.sql.DataSource;
 import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
 
 import static com.github.kagkarlsson.jdbc.PreparedStatementSetter.NOOP;
@@ -23,9 +23,11 @@ public class DbUtils {
         return dataSource -> {
 
             final JdbcRunner jdbcRunner = new JdbcRunner(dataSource);
-            try {
-                final String statements = CharStreams.toString(new InputStreamReader(DbUtils.class.getResourceAsStream(resource)));
-                jdbcRunner.execute(statements, NOOP);
+            try (InputStream in = DbUtils.class.getResourceAsStream(resource)) {
+                if (in == null) {
+                    throw new IllegalArgumentException("SQL resource not found: " + resource);
+                }
+                jdbcRunner.execute(new String(in.readAllBytes(), StandardCharsets.UTF_8), NOOP);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
