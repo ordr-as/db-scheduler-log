@@ -17,5 +17,12 @@
 package com.favrit.dbschedulerlog;
 
 public interface LogRepository {
-    boolean createIfNotExists(ExecutionLog log);
+
+    /**
+     * Insert an execution log row. Implementations catch and log DB errors so
+     * the caller (typically a {@code StatsRegistry} callback running inside a
+     * fire-and-forget executor) never sees an exception — a dropped log row
+     * must not fail the scheduler's task pipeline.
+     */
+    void insert(ExecutionLog log);
 }

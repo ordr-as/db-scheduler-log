@@ -33,4 +33,9 @@ public class DbUtils {
             }
         };
     }
+
+    public static int countExecutions(DataSource dataSource) {
+        return new JdbcRunner(dataSource).query(
+            "select count(*) from " + DEFAULT_TABLE_NAME, NOOP, Mappers.SINGLE_INT);
+    }
 }

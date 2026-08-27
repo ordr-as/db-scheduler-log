@@ -41,60 +41,50 @@ public class JdbcLogRepository implements LogRepository {
     private final JdbcRunner jdbcRunner;
     private final Serializer serializer;
     private final JdbcCustomization jdbcCustomization;
-    private final IdProvider idProvider;
     // Package-private so JdbcLogRepositoryTest can assert the custom table name
     // flows through into the prepared SQL without needing an embedded database.
     final String insertSql;
 
 
-    public JdbcLogRepository(DataSource dataSource, Serializer serializer, String tableName, IdProvider idProvider) {
-        this(tableName, new JdbcRunner(dataSource, true), serializer, new AutodetectJdbcCustomization(dataSource), idProvider);
+    public JdbcLogRepository(DataSource dataSource, Serializer serializer, String tableName) {
+        this(tableName, new JdbcRunner(dataSource, true), serializer, new AutodetectJdbcCustomization(dataSource));
     }
 
-    public JdbcLogRepository(String tableName, JdbcRunner jdbcRunner, Serializer serializer, JdbcCustomization jdbcCustomization, IdProvider idProvider) {
+    public JdbcLogRepository(String tableName, JdbcRunner jdbcRunner, Serializer serializer, JdbcCustomization jdbcCustomization) {
         this.jdbcRunner = jdbcRunner;
         this.serializer = serializer;
         this.jdbcCustomization = jdbcCustomization;
-        this.idProvider = idProvider;
-        // ON CONFLICT DO NOTHING: silently skip duplicate ids instead of raising
-        // a constraint-violation exception. Postgres-only syntax — this fork
-        // already dropped support for other databases.
         this.insertSql = """
             insert into %s (
-              id, task_name, task_instance, task_data, picked_by,
+              task_name, task_instance, task_data, picked_by,
               time_started, time_finished, succeeded, duration_ms,
               exception_class, exception_message, exception_stacktrace
-            ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            on conflict (id) do nothing
+            ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """.formatted(tableName);
     }
 
     @Override
-    public boolean createIfNotExists(ExecutionLog log) {
+    public void insert(ExecutionLog log) {
         try {
-            int rowsAffected = jdbcRunner.execute(
+            jdbcRunner.execute(
                 insertSql,
                 (PreparedStatement p) -> {
                     Throwable cause = log.cause();
-                    p.setLong(1, idProvider.nextId());
-                    p.setString(2, log.taskInstance().getTaskName());
-                    p.setString(3, log.taskInstance().getId());
-                    p.setBytes(4, serialize(log.taskInstance().getData()));
-                    p.setString(5, log.pickedBy());
-                    jdbcCustomization.setInstant(p, 6, log.timeStarted());
-                    jdbcCustomization.setInstant(p, 7, log.timeFinished());
-                    p.setBoolean(8, log.succeeded());
-                    p.setLong(9, Duration.between(log.timeStarted(), log.timeFinished()).toMillis());
-                    p.setString(10, cause != null ? cause.getClass().getName() : null);
-                    p.setString(11, cause != null ? cause.getMessage() : null);
-                    p.setString(12, getStacktrace(cause));
+                    p.setString(1, log.taskInstance().getTaskName());
+                    p.setString(2, log.taskInstance().getId());
+                    p.setBytes(3, serialize(log.taskInstance().getData()));
+                    p.setString(4, log.pickedBy());
+                    jdbcCustomization.setInstant(p, 5, log.timeStarted());
+                    jdbcCustomization.setInstant(p, 6, log.timeFinished());
+                    p.setBoolean(7, log.succeeded());
+                    p.setLong(8, Duration.between(log.timeStarted(), log.timeFinished()).toMillis());
+                    p.setString(9, cause != null ? cause.getClass().getName() : null);
+                    p.setString(10, cause != null ? cause.getMessage() : null);
+                    p.setString(11, getStacktrace(cause));
                 });
-            // 0 rows means ON CONFLICT DO NOTHING skipped a duplicate id.
-            return rowsAffected > 0;
         } catch (SQLRuntimeException e) {
             LOG.error("Failed to insert execution-log for task={} instance={}",
                 log.taskInstance().getTaskName(), log.taskInstance().getId(), e);
-            return false;
         }
     }
 

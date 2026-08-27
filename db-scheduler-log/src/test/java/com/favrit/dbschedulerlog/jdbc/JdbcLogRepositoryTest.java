@@ -12,18 +12,14 @@ class JdbcLogRepositoryTest {
 
     @Test
     void custom_table_name_flows_into_insert_sql() {
-        JdbcLogRepository repo = new JdbcLogRepository(
-            "my_custom_table", null, null, null, () -> 1L
-        );
+        JdbcLogRepository repo = new JdbcLogRepository("my_custom_table", null, null, null);
 
         assertThat(repo.insertSql).contains("insert into my_custom_table");
     }
 
     @Test
     void default_table_name_flows_into_insert_sql() {
-        JdbcLogRepository repo = new JdbcLogRepository(
-            JdbcLogRepository.DEFAULT_TABLE_NAME, null, null, null, () -> 1L
-        );
+        JdbcLogRepository repo = new JdbcLogRepository(JdbcLogRepository.DEFAULT_TABLE_NAME, null, null, null);
 
         assertThat(repo.insertSql).contains("insert into scheduled_execution_logs");
     }

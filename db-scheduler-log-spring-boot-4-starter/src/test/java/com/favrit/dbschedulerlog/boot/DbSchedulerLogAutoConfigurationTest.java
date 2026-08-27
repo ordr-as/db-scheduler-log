@@ -6,7 +6,6 @@ import com.github.kagkarlsson.scheduler.stats.StatsRegistry;
 import com.favrit.dbschedulerlog.LogRepository;
 import com.favrit.dbschedulerlog.boot.autoconfigure.DbSchedulerLogAutoConfiguration;
 import com.favrit.dbschedulerlog.boot.autoconfigure.DbSchedulerLogMetricAutoConfiguration;
-import com.favrit.dbschedulerlog.jdbc.IdProvider;
 import com.favrit.dbschedulerlog.stats.LogStatsMicrometerRegistry;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -18,7 +17,6 @@ import org.springframework.boot.test.context.assertj.AssertableApplicationContex
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import javax.sql.DataSource;
-import java.util.concurrent.atomic.AtomicLong;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -32,9 +30,6 @@ public class DbSchedulerLogAutoConfigurationTest {
                 "spring.application.name=db-scheduler-boot-starter-test",
                 "spring.profiles.active=integration-test"
             )
-            // Autoconfig no longer provides a default IdProvider — the consumer
-            // wires one. Supply a monotonic counter for this test.
-            .withBean(IdProvider.class, () -> new AtomicLong()::incrementAndGet)
             .withConfiguration(AutoConfigurations.of(
                 DataSourceAutoConfiguration.class,
                 DataSourceInitializationAutoConfiguration.class,
@@ -52,7 +47,6 @@ public class DbSchedulerLogAutoConfigurationTest {
         ctxRunner.run((AssertableApplicationContext ctx) -> {
             assertThat(ctx).hasSingleBean(DataSource.class);
             assertThat(ctx).hasSingleBean(LogRepository.class);
-            assertThat(ctx).hasSingleBean(IdProvider.class);
             assertThat(ctx).hasSingleBean(StatsRegistry.class);
 
             assertThat(ctx.getBean(StatsRegistry.class)).isInstanceOf(LogStatsMicrometerRegistry.class);

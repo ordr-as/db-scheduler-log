@@ -1,6 +1,8 @@
+create sequence scheduled_execution_log_id_seq cache 100;
+
 create table scheduled_execution_logs
 (
-    id                   BIGINT                   not null primary key,
+    id                   BIGINT                   not null default nextval('scheduled_execution_log_id_seq') primary key,
     task_name            text                     not null,
     task_instance        text                     not null,
     task_data            bytea,

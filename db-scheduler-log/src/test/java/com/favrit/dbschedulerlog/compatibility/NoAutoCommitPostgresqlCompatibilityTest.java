@@ -27,7 +27,7 @@ public class NoAutoCommitPostgresqlCompatibilityTest extends CompatibilityTest {
             new Properties(), POSTGRES.getUsername(), POSTGRES.getPassword());
 
         // init schema
-        DbUtils.runSqlResource("/postgresql_tables.sql").accept(datasource);
+        DbUtils.runSqlResource("/db/scheduler-log/postgresql_tables.sql").accept(datasource);
 
 
         // Setup non auto-committing datasource

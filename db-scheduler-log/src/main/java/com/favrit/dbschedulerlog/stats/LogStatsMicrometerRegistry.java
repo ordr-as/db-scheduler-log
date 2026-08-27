@@ -54,7 +54,7 @@ public class LogStatsMicrometerRegistry extends MicrometerStatsRegistry implemen
     @Override
     public void registerSingleCompletedExecution(ExecutionComplete completeEvent) {
         super.registerSingleCompletedExecution(completeEvent);
-        executorService.submit(() -> logRepository.createIfNotExists(ExecutionLog.from(completeEvent)));
+        executorService.submit(() -> logRepository.insert(ExecutionLog.from(completeEvent)));
     }
 
     /**
