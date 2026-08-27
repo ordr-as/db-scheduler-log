@@ -49,14 +49,7 @@ public abstract class CompatibilityTest {
         assertTrue(result);
     }
 
-    public static class SampleData implements Serializable {
-        public final String name;
-        public final Long value;
-
-        public SampleData(String name, Long value) {
-            this.name = name;
-            this.value = value;
-        }
+    public record SampleData(String name, Long value) implements Serializable {
     }
 
 

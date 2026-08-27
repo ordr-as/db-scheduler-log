@@ -18,7 +18,7 @@ import java.util.Properties;
 public class NoAutoCommitPostgresqlCompatibilityTest extends CompatibilityTest {
 
     @Container
-    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer();
+    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
     private static HikariDataSource pooledDatasource;
 
     @BeforeAll

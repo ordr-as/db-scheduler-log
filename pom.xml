@@ -9,7 +9,7 @@
     <packaging>pom</packaging>
 
     <name>db-scheduler-log: Parent</name>
-    <description>Extention for db-scheduler to have logging of exections.</description>
+    <description>Extension for db-scheduler to have logging of executions.</description>
     <url>https://github.com/ordr-as/db-scheduler-log</url>
     <developers>
         <developer>
@@ -22,32 +22,20 @@
     <licenses>
         <license>
             <name>The Apache Software License, Version 2.0</name>
-            <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
             <distribution>repo</distribution>
         </license>
     </licenses>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!-- Compile to Java 21 (class file major 65). Higher than the Boot 4
-             floor of 17, but Java 21 is our practical minimum — it's the current
-             LTS and matches what any downstream consumer would realistically run. -->
         <jdk.version>21</jdk.version>
         <maven.compiler.release>${jdk.version}</maven.compiler.release>
         <license.dir>${project.basedir}/.license</license.dir>
 
-        <!-- Build-time flags -->
         <skipChecks>false</skipChecks>
         <failOnMissingHeader>true</failOnMissingHeader>
-        <dependency-plugin.failOnWarning>true</dependency-plugin.failOnWarning>
 
-        <!-- Compile-time floor versions. spring-boot-dependencies is imported
-             as a BOM below, but only for OUR build's own version resolution —
-             it does not propagate to consumers of the published JAR, because
-             Maven's <dependencyManagement> inheritance follows the <parent>
-             chain and no consumer declares this pom as their parent. Boot deps
-             are additionally declared <optional>true</optional> in the starter
-             pom so they do not leak transitively either. -->
         <spring-boot.version>4.0.2</spring-boot.version>
         <db-scheduler.version>16.12.0</db-scheduler.version>
     </properties>
@@ -159,10 +147,6 @@
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
             </plugin>
-            <!-- Always attach source jars — consumers on GitHub Packages want
-                 sources for IDE navigation. Javadoc jars are intentionally
-                 skipped for now (upstream javadoc has warnings that would fail
-                 the build). -->
             <plugin>
                 <artifactId>maven-source-plugin</artifactId>
             </plugin>
@@ -182,7 +166,6 @@
             <properties>
                 <skipChecks>true</skipChecks>
                 <failOnMissingHeader>false</failOnMissingHeader>
-                <dependency-plugin.failOnWarning>false</dependency-plugin.failOnWarning>
             </properties>
         </profile>
     </profiles>

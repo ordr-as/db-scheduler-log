@@ -20,7 +20,7 @@ import com.favrit.dbschedulerlog.jdbc.JdbcLogRepository;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 // db-scheduler-log.enabled is honored via @ConditionalOnProperty on the
-// auto-configuration classes and does not need a field here.
+// autoconfiguration classes and does not need a field here.
 @ConfigurationProperties("db-scheduler-log")
 public class DbSchedulerLogProperties {
     /**

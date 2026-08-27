@@ -8,10 +8,9 @@ Forked and adapted for Favrit from [rocketbase-io/db-scheduler-log](https://gith
 
 ## Getting started
 
-1. Add maven dependency
+1. Add the Maven dependency:
 
 ```xml
-
 <dependency>
     <groupId>com.favrit.dbschedulerlog</groupId>
     <artifactId>db-scheduler-log</artifactId>
@@ -19,16 +18,11 @@ Forked and adapted for Favrit from [rocketbase-io/db-scheduler-log](https://gith
 </dependency>
 ```
 
-2. Create the `scheduled_execution_logs` table in your database-schema. See
-   the [PostgreSQL table definition](db-scheduler-log/src/test/resources/postgresql_tables.sql).
-   This fork supports PostgreSQL only.
+2. Create the `scheduled_execution_logs` table using the [PostgreSQL DDL](db-scheduler-log/src/test/resources/postgresql_tables.sql). This fork is Postgres-only.
 
-> :mega: It's highly recommended to create the log-table with daily partitions based on time_started with a proper
-> retention when you have a huge amount of running tasks... otherwise you could run out of disk-space quite soon.
+> :mega: Under heavy task volume, partition the log table by `time_started` (daily is a sensible default) and set a retention policy. Without one the table will grow until it exhausts disk space.
 
-3. Provide an `IdProvider` implementation (there is no bundled default — pick
-   whichever ID scheme fits your setup) and wire the scheduler to the extended
-   `StatsRegistry`:
+3. Provide an `IdProvider` implementation — there is no bundled default, and any ID scheme that produces cluster-unique `long` values works (a Postgres sequence, TSID, Snowflake, and so on). Then wire the scheduler to the Micrometer-backed `StatsRegistry`:
 
 ```java
 IdProvider idProvider = new AtomicLong()::incrementAndGet; // example only
@@ -43,40 +37,38 @@ final Scheduler scheduler = Scheduler
         .build();
 ```
 
-The library only ships the Micrometer-backed `StatsRegistry` — a Micrometer
-`MeterRegistry` is required.
+A Micrometer `MeterRegistry` is required — the library ships only the Micrometer-backed `StatsRegistry`.
 
 ## Spring Boot usage
 
-For Spring Boot applications, there is a starter `db-scheduler-log-spring-boot-starter` making the scheduler-log-wiring
-very simple.
+For Spring Boot 4 applications, use `db-scheduler-log-spring-boot-4-starter` — everything wires up via autoconfiguration.
 
 ### Prerequisites
 
-- An existing Spring Boot application
-- A working `DataSource` with schema initialized. (In the example HSQLDB is used and schema is automatically applied.)
+- A Spring Boot 4 application.
+- A `DataSource` bean whose target schema already contains the `scheduled_execution_logs` table (applied via Flyway, Liquibase, `spring.sql.init`, or manual DDL).
+- An `IdProvider` bean — the autoconfig has no default, and startup fails fast if none is present.
 
 ### Getting started
 
-1. Add the following Maven dependency
+1. Add the Maven dependency:
     ```xml
     <dependency>
         <groupId>com.favrit.dbschedulerlog</groupId>
-        <artifactId>db-scheduler-log-spring-boot-starter</artifactId>
+        <artifactId>db-scheduler-log-spring-boot-4-starter</artifactId>
         <version>${version}</version>
     </dependency>
     ```
-   **NOTE**: This includes the db-scheduler-spring-boot-starter dependency itself.
-2. Do configuration explained on db-scheduler...
-   3Run the app.
+   `db-scheduler-spring-boot-4-starter` comes in transitively, so you don't need to add it yourself.
+2. Configure db-scheduler per its own docs.
+3. Run the app.
 
 ### Configuration options
 
-Configuration is mainly done via `application.properties`. Configuration of table-name is done by properties.
+Configure via `application.properties` (or `application.yml`):
 
 ```
-# application.properties example showing default values
-
+# defaults shown
 db-scheduler-log.enabled=true
 db-scheduler-log.table-name=scheduled_execution_logs
 ```

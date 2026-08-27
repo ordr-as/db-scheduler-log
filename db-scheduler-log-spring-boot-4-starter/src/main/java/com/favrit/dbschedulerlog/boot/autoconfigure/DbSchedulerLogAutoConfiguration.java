@@ -22,7 +22,6 @@ import com.favrit.dbschedulerlog.boot.config.DbSchedulerLogProperties;
 import com.favrit.dbschedulerlog.jdbc.IdProvider;
 import com.favrit.dbschedulerlog.jdbc.JdbcLogRepository;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.AutoConfigurationPackage;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -34,7 +33,6 @@ import javax.sql.DataSource;
 
 @AutoConfiguration(after = DataSourceAutoConfiguration.class)
 @EnableConfigurationProperties(DbSchedulerLogProperties.class)
-@AutoConfigurationPackage
 @ConditionalOnBean(DataSource.class)
 @ConditionalOnProperty(value = "db-scheduler-log.enabled", matchIfMissing = true)
 public class DbSchedulerLogAutoConfiguration {
@@ -46,7 +44,7 @@ public class DbSchedulerLogAutoConfiguration {
         this.existingDataSource = dataSource;
     }
 
-    // No default IdProvider is auto-configured — the consumer must provide one
+    // No default IdProvider is autoconfigured — the consumer must provide one
     // as a Spring @Bean. If none is present, context startup fails fast with a
     // clear "no qualifying bean of type IdProvider" message.
     //

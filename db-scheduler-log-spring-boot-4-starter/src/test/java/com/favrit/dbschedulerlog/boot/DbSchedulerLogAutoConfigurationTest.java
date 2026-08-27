@@ -9,8 +9,6 @@ import com.favrit.dbschedulerlog.boot.autoconfigure.DbSchedulerLogMetricAutoConf
 import com.favrit.dbschedulerlog.jdbc.IdProvider;
 import com.favrit.dbschedulerlog.stats.LogStatsMicrometerRegistry;
 import org.junit.jupiter.api.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceInitializationAutoConfiguration;
@@ -26,7 +24,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class DbSchedulerLogAutoConfigurationTest {
-    private static final Logger log = LoggerFactory.getLogger(DbSchedulerLogAutoConfigurationTest.class);
     private final ApplicationContextRunner ctxRunner;
 
     public DbSchedulerLogAutoConfigurationTest() {
