@@ -44,7 +44,7 @@ public class CustomTableNameTest {
         final ExecutionComplete complete = ExecutionComplete.success(execution, now.minusMillis(10_000), now);
 
 
-        logRepository.createIfNotExists(new ExecutionLog(complete));
+        logRepository.createIfNotExists(ExecutionLog.from(complete));
 
         JdbcRunner jdbcRunner = new JdbcRunner(DB.getDataSource());
         jdbcRunner.query("SELECT count(1) AS number_of_tasks FROM " + CUSTOM_TABLENAME, NOOP, (RowMapper<Integer>) rs -> rs.getInt("number_of_tasks"));

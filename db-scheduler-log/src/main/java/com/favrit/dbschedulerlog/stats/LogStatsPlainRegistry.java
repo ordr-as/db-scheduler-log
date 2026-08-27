@@ -24,14 +24,16 @@ import com.favrit.dbschedulerlog.LogRepository;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class LogStatsPlainRegistry implements StatsRegistry {
+public class LogStatsPlainRegistry implements StatsRegistry, AutoCloseable {
 
     private final LogRepository logRepository;
-    private ExecutorService executorService;
+    // Virtual-thread-per-task executor: unbounded but cheap, matches the I/O-
+    // bound nature of the JDBC insert. Spring calls close() on shutdown, which
+    // waits for in-flight writes so we don't drop the tail of the log queue.
+    private final ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
 
     public LogStatsPlainRegistry(LogRepository logRepository) {
         this.logRepository = logRepository;
-        this.executorService = Executors.newFixedThreadPool(5);
     }
 
     @Override
@@ -48,8 +50,11 @@ public class LogStatsPlainRegistry implements StatsRegistry {
 
     @Override
     public void registerSingleCompletedExecution(ExecutionComplete completeEvent) {
-        executorService.submit(() -> {
-            logRepository.createIfNotExists(new ExecutionLog(completeEvent));
-        });
+        executorService.submit(() -> logRepository.createIfNotExists(ExecutionLog.from(completeEvent)));
+    }
+
+    @Override
+    public void close() {
+        executorService.close();
     }
 }

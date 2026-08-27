@@ -27,23 +27,27 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class LogStatsMicrometerRegistry extends MicrometerStatsRegistry {
+public class LogStatsMicrometerRegistry extends MicrometerStatsRegistry implements AutoCloseable {
 
     private final LogRepository logRepository;
-    private ExecutorService executorService;
+    // Virtual-thread-per-task executor: unbounded but cheap, matches the I/O-
+    // bound nature of the JDBC insert. Spring calls close() on shutdown, which
+    // waits for in-flight writes so we don't drop the tail of the log queue.
+    private final ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
 
     public LogStatsMicrometerRegistry(MeterRegistry meterRegistry, List<? extends Task<?>> expectedTasks, LogRepository logRepository) {
         super(meterRegistry, expectedTasks);
         this.logRepository = logRepository;
-        this.executorService = Executors.newFixedThreadPool(5);
     }
 
     @Override
     public void registerSingleCompletedExecution(ExecutionComplete completeEvent) {
         super.registerSingleCompletedExecution(completeEvent);
+        executorService.submit(() -> logRepository.createIfNotExists(ExecutionLog.from(completeEvent)));
+    }
 
-        executorService.submit(() -> {
-            logRepository.createIfNotExists(new ExecutionLog(completeEvent));
-        });
+    @Override
+    public void close() {
+        executorService.close();
     }
 }

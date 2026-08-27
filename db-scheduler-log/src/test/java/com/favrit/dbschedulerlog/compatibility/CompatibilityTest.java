@@ -44,7 +44,7 @@ public abstract class CompatibilityTest {
         final ExecutionComplete complete = ExecutionComplete.success(execution, now.minusMillis(10_000), now);
 
 
-        boolean result = jdbcLogRepository.createIfNotExists(new ExecutionLog(complete));
+        boolean result = jdbcLogRepository.createIfNotExists(ExecutionLog.from(complete));
 
         assertTrue(result);
     }
