@@ -1,0 +1,32 @@
+name: Build
+
+# Verifies that the fork compiles on every PR and push. Does not publish —
+# publishing lives in publish.yml and only runs on main pushes and tags.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # Package (not just compile) so we also verify the source-jar attachment
+      # and pom shape. Tests and javadoc skipped for the same reasons as in
+      # publish.yml — see notes there.
+      - name: Package
+        run: mvn -B -Dmaven.test.skip=true -Dmaven.javadoc.skip=true -DskipChecks package
