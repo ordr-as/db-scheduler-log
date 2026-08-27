@@ -64,7 +64,6 @@ public class JdbcLogRepository implements LogRepository {
     }
 
     @Override
-    @SuppressWarnings({"unchecked"})
     public boolean createIfNotExists(ExecutionLog log) {
         try {
             jdbcRunner.execute(
@@ -107,10 +106,10 @@ public class JdbcLogRepository implements LogRepository {
         try {
             return serializer.serialize(value);
         } catch (Exception e) {
-            if (e instanceof NotSerializableException) {
-                LOG.warn("object is not serializable - you need to add Serializable");
+            if (e.getCause() instanceof NotSerializableException) {
+                LOG.warn("task data of type {} is not serializable — implement java.io.Serializable", value.getClass().getName());
             } else {
-                LOG.error("serialization failed for {} -> {}", value.getClass(), e.getMessage());
+                LOG.error("serialization failed for {}", value.getClass(), e);
             }
             return null;
         }

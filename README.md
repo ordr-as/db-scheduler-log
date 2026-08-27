@@ -4,6 +4,8 @@
 [![Maven Central](https://maven-badges.herokuapp.com/maven-central/com.favrit.dbschedulerlog/db-scheduler-log/badge.svg)](https://maven-badges.herokuapp.com/maven-central/com.favrit.dbschedulerlog/db-scheduler-log)
 [![License](http://img.shields.io/:license-apache-brightgreen.svg)](http://www.apache.org/licenses/LICENSE-2.0.html)
 
+Forked and adapted for Favrit from [rocketbase-io/db-scheduler-log](https://github.com/rocketbase-io/db-scheduler-log).
+
 ## Getting started
 
 1. Add maven dependency

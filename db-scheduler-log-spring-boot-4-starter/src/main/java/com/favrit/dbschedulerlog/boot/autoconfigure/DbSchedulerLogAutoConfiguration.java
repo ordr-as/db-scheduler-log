@@ -17,14 +17,10 @@
 package com.favrit.dbschedulerlog.boot.autoconfigure;
 
 import com.github.kagkarlsson.scheduler.boot.config.DbSchedulerCustomizer;
-import com.github.kagkarlsson.scheduler.exceptions.SerializationException;
-import com.github.kagkarlsson.scheduler.serializer.Serializer;
 import com.favrit.dbschedulerlog.LogRepository;
 import com.favrit.dbschedulerlog.boot.config.DbSchedulerLogProperties;
 import com.favrit.dbschedulerlog.jdbc.IdProvider;
 import com.favrit.dbschedulerlog.jdbc.JdbcLogRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurationPackage;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -33,11 +29,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.core.ConfigurableObjectInputStream;
 
 import javax.sql.DataSource;
-import java.io.*;
-import java.util.Objects;
 
 @AutoConfiguration(after = DataSourceAutoConfiguration.class)
 @EnableConfigurationProperties(DbSchedulerLogProperties.class)
@@ -45,57 +38,24 @@ import java.util.Objects;
 @ConditionalOnBean(DataSource.class)
 @ConditionalOnProperty(value = "db-scheduler-log.enabled", matchIfMissing = true)
 public class DbSchedulerLogAutoConfiguration {
-    private static final Logger log = LoggerFactory.getLogger(DbSchedulerLogAutoConfiguration.class);
     private final DbSchedulerLogProperties config;
     private final DataSource existingDataSource;
 
-    public DbSchedulerLogAutoConfiguration(DbSchedulerLogProperties dbSchedulerLogProperties,
-                                           DataSource dataSource) {
-        this.config = Objects.requireNonNull(dbSchedulerLogProperties, "Can't configure db-scheduler-log without required configuration");
-        this.existingDataSource = Objects.requireNonNull(dataSource, "An existing javax.sql.DataSource is required");
+    public DbSchedulerLogAutoConfiguration(DbSchedulerLogProperties config, DataSource dataSource) {
+        this.config = config;
+        this.existingDataSource = dataSource;
     }
 
     // No default IdProvider is auto-configured — the consumer must provide one
     // as a Spring @Bean. If none is present, context startup fails fast with a
     // clear "no qualifying bean of type IdProvider" message.
+    //
+    // No fallback Serializer either — if the consumer's DbSchedulerCustomizer
+    // does not supply one, JdbcLogRepository writes null to task_data. That is
+    // exactly what happens with a Void task type anyway.
     @ConditionalOnMissingBean(LogRepository.class)
     @Bean
     LogRepository logRepository(DbSchedulerCustomizer customizer, IdProvider idProvider) {
-        log.debug("Missing LogRepository bean in context, creating a JdbcLogRepository");
-        return new JdbcLogRepository(existingDataSource, customizer.serializer().orElse(SPRING_JAVA_SERIALIZER), config.getTableName(), idProvider);
+        return new JdbcLogRepository(existingDataSource, customizer.serializer().orElse(null), config.getTableName(), idProvider);
     }
-
-    /**
-     * {@link Serializer} compatible with Spring Boot Devtools.
-     *
-     * @see <a href=
-     * "https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#using-boot-devtools-known-restart-limitations">
-     * Devtools known limitations</a>
-     */
-    private static final Serializer SPRING_JAVA_SERIALIZER = new Serializer() {
-
-        public byte[] serialize(Object data) {
-            if (data == null)
-                return null;
-            try (ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                 ObjectOutput out = new ObjectOutputStream(bos)) {
-                out.writeObject(data);
-                return bos.toByteArray();
-            } catch (Exception e) {
-                throw new SerializationException("Failed to serialize object", e);
-            }
-        }
-
-        public <T> T deserialize(Class<T> clazz, byte[] serializedData) {
-            if (serializedData == null)
-                return null;
-            try (ByteArrayInputStream bis = new ByteArrayInputStream(serializedData);
-                 ObjectInput in = new ConfigurableObjectInputStream(bis, Thread.currentThread().getContextClassLoader())) {
-                return clazz.cast(in.readObject());
-            } catch (Exception e) {
-                throw new SerializationException("Failed to deserialize object", e);
-            }
-        }
-    };
-
 }

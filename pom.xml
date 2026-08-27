@@ -34,7 +34,6 @@
              LTS and matches what any downstream consumer would realistically run. -->
         <jdk.version>21</jdk.version>
         <maven.compiler.release>${jdk.version}</maven.compiler.release>
-        <compilerArgument/>
         <license.dir>${project.basedir}/.license</license.dir>
 
         <!-- Build-time flags -->
@@ -87,12 +86,6 @@
     <build>
         <pluginManagement>
             <plugins>
-                <plugin>
-                    <artifactId>maven-compiler-plugin</artifactId>
-                    <configuration>
-                        <compilerArgument>${compilerArgument}</compilerArgument>
-                    </configuration>
-                </plugin>
                 <plugin>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>3.1.2</version>

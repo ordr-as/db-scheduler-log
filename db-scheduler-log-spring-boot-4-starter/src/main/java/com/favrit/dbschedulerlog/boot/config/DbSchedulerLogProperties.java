@@ -19,26 +19,16 @@ package com.favrit.dbschedulerlog.boot.config;
 import com.favrit.dbschedulerlog.jdbc.JdbcLogRepository;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+// db-scheduler-log.enabled is honored via @ConditionalOnProperty on the
+// auto-configuration classes and does not need a field here.
 @ConfigurationProperties("db-scheduler-log")
 public class DbSchedulerLogProperties {
     /**
-     * Whether to enable auto configuration of the db-scheduler-log.
-     */
-    private boolean enabled = true;
-
-    /**
-     * <p>Name of the table used to log executions. Must match the database. Change name in the
-     * table definitions accordingly when creating or modifying the table.
+     * Name of the table used to log executions. Must match the database. Change
+     * name in the table definitions accordingly when creating or modifying the
+     * table.
      */
     private String tableName = JdbcLogRepository.DEFAULT_TABLE_NAME;
-
-    public boolean isEnabled() {
-        return enabled;
-    }
-
-    public void setEnabled(final boolean enabled) {
-        this.enabled = enabled;
-    }
 
     public String getTableName() {
         return tableName;
