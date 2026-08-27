@@ -42,7 +42,9 @@ public class JdbcLogRepository implements LogRepository {
     private final Serializer serializer;
     private final JdbcCustomization jdbcCustomization;
     private final IdProvider idProvider;
-    private final String insertSql;
+    // Package-private so JdbcLogRepositoryTest can assert the custom table name
+    // flows through into the prepared SQL without needing an embedded database.
+    final String insertSql;
 
 
     public JdbcLogRepository(DataSource dataSource, Serializer serializer, String tableName, IdProvider idProvider) {
@@ -54,12 +56,16 @@ public class JdbcLogRepository implements LogRepository {
         this.serializer = serializer;
         this.jdbcCustomization = jdbcCustomization;
         this.idProvider = idProvider;
+        // ON CONFLICT DO NOTHING: silently skip duplicate ids instead of raising
+        // a constraint-violation exception. Postgres-only syntax — this fork
+        // already dropped support for other databases.
         this.insertSql = """
             insert into %s (
               id, task_name, task_instance, task_data, picked_by,
               time_started, time_finished, succeeded, duration_ms,
               exception_class, exception_message, exception_stacktrace
             ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            on conflict (id) do nothing
             """.formatted(tableName);
     }
 
@@ -73,7 +79,7 @@ public class JdbcLogRepository implements LogRepository {
                     p.setLong(1, idProvider.nextId());
                     p.setString(2, log.taskInstance().getTaskName());
                     p.setString(3, log.taskInstance().getId());
-                    p.setObject(4, serialize(log.taskInstance().getData()));
+                    p.setBytes(4, serialize(log.taskInstance().getData()));
                     p.setString(5, log.pickedBy());
                     jdbcCustomization.setInstant(p, 6, log.timeStarted());
                     jdbcCustomization.setInstant(p, 7, log.timeFinished());
