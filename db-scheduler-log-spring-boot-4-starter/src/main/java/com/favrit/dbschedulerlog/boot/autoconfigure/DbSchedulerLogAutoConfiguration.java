@@ -20,6 +20,8 @@ import com.github.kagkarlsson.scheduler.boot.config.DbSchedulerCustomizer;
 import com.favrit.dbschedulerlog.LogRepository;
 import com.favrit.dbschedulerlog.boot.config.DbSchedulerLogProperties;
 import com.favrit.dbschedulerlog.jdbc.JdbcLogRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -35,6 +37,9 @@ import javax.sql.DataSource;
 @ConditionalOnBean(DataSource.class)
 @ConditionalOnProperty(value = "db-scheduler-log.enabled", matchIfMissing = true)
 public class DbSchedulerLogAutoConfiguration {
+
+    private static final Logger log = LoggerFactory.getLogger(DbSchedulerLogAutoConfiguration.class);
+
     private final DbSchedulerLogProperties config;
     private final DataSource existingDataSource;
 
@@ -53,6 +58,7 @@ public class DbSchedulerLogAutoConfiguration {
     @ConditionalOnMissingBean(LogRepository.class)
     @Bean
     LogRepository logRepository(DbSchedulerCustomizer customizer) {
+        log.info("db-scheduler-log active: writing execution logs to table '{}'", config.getTableName());
         return new JdbcLogRepository(existingDataSource, customizer.serializer().orElse(null), config.getTableName());
     }
 }
