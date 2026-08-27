@@ -72,7 +72,7 @@ public class JdbcLogRepository implements LogRepository {
     @Override
     public boolean createIfNotExists(ExecutionLog log) {
         try {
-            jdbcRunner.execute(
+            int rowsAffected = jdbcRunner.execute(
                 insertSql,
                 (PreparedStatement p) -> {
                     Throwable cause = log.cause();
@@ -89,9 +89,11 @@ public class JdbcLogRepository implements LogRepository {
                     p.setString(11, cause != null ? cause.getMessage() : null);
                     p.setString(12, getStacktrace(cause));
                 });
-            return true;
+            // 0 rows means ON CONFLICT DO NOTHING skipped a duplicate id.
+            return rowsAffected > 0;
         } catch (SQLRuntimeException e) {
-            LOG.error("Exception when inserting execution-log. Assuming it to be a constraint violation: {}", e.getMessage());
+            LOG.error("Failed to insert execution-log for task={} instance={}",
+                log.taskInstance().getTaskName(), log.taskInstance().getId(), e);
             return false;
         }
     }
